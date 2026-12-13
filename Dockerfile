@@ -1,8 +1,5 @@
 # ---- Stage 1: The Builder ----
-# big full image for the compilation
 FROM golang:1.25-alpine AS builder
-
-# Set the working directory inside the container
 WORKDIR /app
 
 COPY go.mod go.sum ./
@@ -10,22 +7,19 @@ RUN go mod download
 
 COPY . .
 
-# Build the Go application..
-# CGO_ENABLED=0: creates a statically linked binary, crucial for running in minimal images.
+
+# CGO ENABLED 0 - disables CGO to produce a statically linked binary suitable for minimal images
+#ldfflags -w -s  # -w omits the DWARF symbol table, -s omits the symbol table and debug information
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o pxy ./cmd/pxy
 
 
 # ---- Stage 2: The Final Image ----
-# base image with shell
 FROM alpine:latest
 
-# It's good practice to run as a non-root user
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 USER appuser
 
 WORKDIR /home/appuser
-
-# Copy ONLY the compiled binary from the builder stage.
 COPY --from=builder /app/pxy .
 
 EXPOSE 8080
