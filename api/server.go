@@ -59,4 +59,5 @@ func (s *Server) routes() {
 
 	recordViewHandler := http.HandlerFunc(s.handleViewRecording())
 	s.router.Handle("/blog/record-view", middleware.WithAPIKey(s.conf.GlobalApiKey)(recordViewHandler)).Methods(http.MethodPost)
+	s.router.HandleFunc("/blog/view-counts", s.handleViewCountsRetrieval()).Methods(http.MethodGet)
 }

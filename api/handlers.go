@@ -171,6 +171,21 @@ func (s *Server) handleViewRecording() http.HandlerFunc {
 	}
 }
 
+func (s *Server) handleViewCountsRetrieval() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		data, err := s.reportClient.GetViewCounts(r.Context())
+		if err != nil {
+			log.Printf("[REPORT SERV] :: error retrieving view counts: %v", err)
+			http.Error(w, "Something went wrong", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(data)
+	}
+}
+
 func (s *Server) handleSystemReportRetrieval() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		data, e := s.reportClient.GetSystemReport(r.Context())
