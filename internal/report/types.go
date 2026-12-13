@@ -28,10 +28,10 @@ type ViewRequest struct {
 }
 
 type ViewItem struct {
-	Slug      string `json:"slug"`
-	ViewCount int    `json:"view_count"`
+	Slug      string `json:"s"`
+	ViewCount int    `json:"v"`
 }
 
 type ViewCountResponse struct {
-	Counts []ViewItem `json:"counts"`
+	Counts []ViewItem `json:"c"`
 }
