@@ -7,7 +7,28 @@
             "request": "launch",
             "mode": "debug",
             "program": "${workspaceFolder}/cmd/pxy",
-            "cwd": "${workspaceFolder}"
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/cmd/.env"
+        },
+        {
+            "name": "Launch refresh flow",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd/tools/ref",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/cmd/.env",
+            "args": [
+                "${input:spotifyAuthCode}"
+            ]
+        }
+    ],
+    "inputs": [
+        {
+            "id": "spotifyAuthCode",
+            "type": "promptString",
+            "description": "Spotify authorization code",
+            "password": true
         }
     ]
 }
