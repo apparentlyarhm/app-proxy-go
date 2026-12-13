@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strconv"
 	"time"
 
 	"github.com/apparentlyarhm/app-proxy-go/config"
@@ -28,8 +29,9 @@ var (
 // Well this was done to respect the already present structure.
 // TODO: perhaps refactor?
 type Client struct {
-	actualRedisClient *redis.Client
-	cryptocfg         config.CryptoConfig
+	actualRedisClient   *redis.Client
+	cryptocfg           config.CryptoConfig
+	pendingBlogViewsKey string
 }
 
 func NewClient(cfg config.RedisConfig, cryptoCfg config.CryptoConfig) (*Client, error) {
@@ -48,7 +50,11 @@ func NewClient(cfg config.RedisConfig, cryptoCfg config.CryptoConfig) (*Client, 
 	}
 
 	log.Println("[REPORT SERV] :: redis pinged")
-	return &Client{actualRedisClient: rdb, cryptocfg: cryptoCfg}, nil
+	return &Client{
+		actualRedisClient:   rdb,
+		cryptocfg:           cryptoCfg,
+		pendingBlogViewsKey: cfg.PendingBlogViewsKey,
+	}, nil
 }
 
 func (c *Client) Close() error {
@@ -166,12 +172,33 @@ func (c *Client) RecordBlogView(ctx context.Context, req ViewRequest) error {
 	}
 
 	// This creates/updates a hash where Field = Slug, Value = Count
-	// pbv == pending_blog_views
 	// this count will be processed.
-	err = c.actualRedisClient.HIncrBy(ctx, "pbv", payload.Slug, 1).Err()
+	err = c.actualRedisClient.HIncrBy(ctx, c.pendingBlogViewsKey, payload.Slug, 1).Err()
 	if err != nil {
 		return fmt.Errorf("redis hincrby error: %w", err)
 	}
 
 	return nil
+}
+
+func (c *Client) GetViewCounts(ctx context.Context) (ViewCountResponse, error) {
+	viewCounts, err := c.actualRedisClient.HGetAll(ctx, c.pendingBlogViewsKey).Result()
+	if err != nil {
+		return ViewCountResponse{}, fmt.Errorf("redis hgetall error: %w", err)
+	}
+
+	var result ViewCountResponse
+	for slug, countStr := range viewCounts {
+		count, convErr := strconv.Atoi(countStr)
+		if convErr != nil {
+			log.Printf("[REPORT SERV] :: error converting count for slug %s: %v", slug, convErr)
+			continue
+		}
+		result.Counts = append(result.Counts, ViewItem{
+			Slug:      slug,
+			ViewCount: count,
+		})
+	}
+
+	return result, nil
 }

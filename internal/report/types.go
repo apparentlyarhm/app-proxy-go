@@ -26,3 +26,12 @@ type ViewRequest struct {
 	Payload   string `json:"payload"`
 	Signature string `json:"signature"`
 }
+
+type ViewItem struct {
+	Slug      string `json:"slug"`
+	ViewCount int    `json:"view_count"`
+}
+
+type ViewCountResponse struct {
+	Counts []ViewItem `json:"counts"`
+}

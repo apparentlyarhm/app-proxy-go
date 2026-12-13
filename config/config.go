@@ -50,9 +50,10 @@ type GitHubConfig struct {
 }
 
 type RedisConfig struct {
-	Addr     string `envconfig:"REDIS_ADDR"`
-	Password string `envconfig:"REDIS_PASSWORD"`
-	DB       int    `envconfig:"REDIS_DB"`
+	Addr                string `envconfig:"REDIS_ADDR"`
+	Password            string `envconfig:"REDIS_PASSWORD"`
+	DB                  int    `envconfig:"REDIS_DB"`
+	PendingBlogViewsKey string `envconfig:"REDIS_PENDING_BLOG_VIEWS_KEY" default:"pbv"`
 }
 
 func Load() (Config, error) {
@@ -74,6 +75,7 @@ func Load() (Config, error) {
 	fmt.Printf("[ENV] len GH_TOKEN: %v\n", len(cfg.Github.GhToken))
 	fmt.Printf("[ENV] len REDIS_ADDR: %v\n", len(cfg.Redis.Addr))
 	fmt.Printf("[ENV] len REDIS_PASSWORD: %v\n", len(cfg.Redis.Password))
+	fmt.Printf("[ENV] REDIS_PENDING_BLOG_VIEWS_KEY: %v\n", cfg.Redis.PendingBlogViewsKey)
 	fmt.Printf("[ENV] len GLOBAL_API_KEY: %v\n", len(cfg.GlobalApiKey))
 	fmt.Printf("[ENV] len DB_PASSWORD: %v\n", len(cfg.Database.Pass))
 	fmt.Printf("[ENV] len HMAC Secret: %v\n", len(cfg.Crypto.HMACSecret))
