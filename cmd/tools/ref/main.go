@@ -27,13 +27,13 @@ func main() {
 
 	clientID := os.Getenv("SPOTIFY_CLIENT_ID")
 	clientSecret := os.Getenv("SPOTIFY_CLIENT_SECRET")
+	redirectURI := os.Getenv("SPOTIFY_REDIRECT_URI")
 
 	if clientID == "" || clientSecret == "" {
 		panic("SPOTIFY_CLIENT_ID or SPOTIFY_CLIENT_SECRET not set")
 	}
 
-	authCode := "code"                              // Replace with the actual authorization code obtained from Spotify's authorization flow
-	redirectURI := "http://localhost:8080/callback" // Replace with your actual redirect URI
+	authCode := "code" // Replace with the actual authorization code obtained from Spotify's authorization flow
 
 	data := url.Values{}
 	data.Set("grant_type", "authorization_code")
