@@ -31,6 +31,13 @@ GET `/{service}/{data}`
 - Spotify
 - Misc
 
+## Run and debug in VS Code
+
+Install the Go extension and its Delve debugger. Create a root `.env` from
+`.env.example`, fill in the required values, and add `HMAC_SECRET`. Ensure Redis
+is available at `REDIS_ADDR`. Then select **Debug app proxy** in Run and Debug
+and press F5. The server listens on port 8080.
+
 ## Spotify refresh token
 
 The refresh token tool exchanges a Spotify authorization code for an access token and refresh token.
