@@ -17,6 +17,7 @@ so instead of it being a 1-to-1 rewrite, I have tried my best to learn best prac
 
 - [29/8/25]: Finished porting steam API integration
 - [14/10/25]: I forgot to keep this updated
+- [13/12/26]: *sighs* wow
 
 ## APIs
 
@@ -29,3 +30,31 @@ GET `/{service}/{data}`
 - Steam
 - Spotify
 - Misc
+
+## Spotify refresh token
+
+The refresh token tool exchanges a Spotify authorization code for an access token and refresh token.
+
+1. Add `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REDIRECT_URI` to a root `.env` file.
+2. Open this URL in a browser, replacing `YOUR_CLIENT_ID` and `YOUR_REDIRECT_URI`:
+
+```text
+https://accounts.spotify.com/authorize?client_id=YOUR_CLIENT_ID&response_type=code&redirect_uri=YOUR_REDIRECT_URI&scope=user-read-currently-playing%20user-top-read
+```
+
+The redirect URI must be URL-encoded and must already be registered as a redirect URI for the Spotify application.
+
+3. After authorizing, Spotify redirects to the configured URI with a `code` query parameter:
+
+```text
+YOUR_REDIRECT_URI?code=AUTHORIZATION_CODE
+```
+
+4. Replace the `authCode := "code"` placeholder in `cmd/tools/ref/main.go` with the authorization code from the redirect URL.
+5. Run the tool:
+
+```sh
+go run ./cmd/tools/ref
+```
+
+Copy the printed refresh token into `SPOTIFY_REFRESH_TOKEN` in the deployment environment or local `.env` file. This tool is for local setup only.
